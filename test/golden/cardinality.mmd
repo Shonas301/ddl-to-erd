@@ -1,0 +1,39 @@
+erDiagram
+    people {
+        int id PK
+        text email UK
+    }
+    posts {
+        int id PK
+        int author_id FK
+        int editor_id FK
+        int parent_id FK
+    }
+    passports {
+        int person_id FK, UK
+        text number
+    }
+    avatars {
+        int person_id PK, FK
+    }
+    badges {
+        int owner_id FK, UK
+        text label
+    }
+    post_tags {
+        int post_id PK
+        text tag PK
+    }
+    tag_votes {
+        int post_id FK
+        text tag FK
+        int voter_id FK
+    }
+    people ||--o{ posts : "author_id"
+    people |o--o{ posts : "editor_id"
+    posts |o--o{ posts : "parent_id"
+    people ||--o| passports : "person_id"
+    people ||--o| avatars : "person_id"
+    people |o--o| badges : "owner_id"
+    post_tags ||--o{ tag_votes : "post_id, tag"
+    voters |o--o{ tag_votes : "voter_id"

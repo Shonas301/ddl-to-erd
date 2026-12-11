@@ -1,0 +1,1 @@
+-- no tables: stub renders an empty diagram

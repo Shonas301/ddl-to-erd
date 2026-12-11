@@ -1,0 +1,21 @@
+erDiagram
+    accounts {
+        bigint id PK
+        character_varying(50) name
+        timestamp_with_time_zone created_at
+    }
+    invoices {
+        bigint id PK
+        bigint account_id FK
+        text number UK
+        numeric(10_2) total
+        text[] tags
+        timestamp_with_time_zone paid_at
+        timestamp(6)_with_time_zone archived_at
+    }
+    invoice_notes {
+        bigint invoice_id FK
+        text body
+    }
+    accounts ||--o{ invoices : "account_id"
+    invoices |o--o{ invoice_notes : "invoice_id"

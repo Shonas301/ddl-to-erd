@@ -1,0 +1,2 @@
+# golden fixtures compare bytes; keep lf on every os
+* text=auto eol=lf

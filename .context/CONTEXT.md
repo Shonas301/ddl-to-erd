@@ -6,11 +6,12 @@ a very small, portable tool that parses sql ddl statements and generates portabl
 
 ## architecture
 
-[to be filled as architecture crystallizes]
+single module `src/DdlToErd.hs` (`ddlToMermaid :: Text -> Text`, pure, total): lexer → split statements on top-level `;` → `create table` / `alter table ... add` → tables → emit. `app/Main.hs` is file-or-stdin in, stdout out.
 
 ## active decisions
 
-[none yet — decisions emerge from thinking]
+- [tooling](decisions/tooling.md) — cabal, base + text only, fourmolu, hlint, tasty golden, static musl + mac + win ci
+- [mermaid output](decisions/mermaid-output.md) — sanitization + cardinality rules, render-verified
 
 ## patterns
 

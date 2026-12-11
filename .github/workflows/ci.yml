@@ -1,0 +1,98 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  GHC: '9.10.3'
+  CABAL: '3.12.1.0'
+  FOURMOLU: '0.21.1.0'
+  HLINT: '3.10'
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: haskell-actions/run-fourmolu@1b9df64b784203126500372730b9725c97e4040b # v13
+        with:
+          version: ${{ env.FOURMOLU }}
+          pattern: |
+            app/**/*.hs
+            src/**/*.hs
+            test/**/*.hs
+      - uses: haskell-actions/hlint-setup@fe9cd1cd1af94a23900c06738e73f6ddb092966a # v2.4.10
+        with:
+          version: ${{ env.HLINT }}
+      - uses: haskell-actions/hlint-run@eaca4cfbf4a69f4eb875df38b6bc3e1657020378 # v2.4.10
+        with:
+          path: '["app/", "src/", "test/"]'
+          fail-on: suggestion
+
+  build:
+    name: ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x86_64
+            os: ubuntu-latest
+            container: quay.io/benz0li/ghc-musl:9.10.3@sha256:bb5a8057a8fa1c94734a0ecec849ef11a425f805db9ca02cb76ae92852242d23
+            static: true
+          - { target: macos-arm64, os: macos-latest }
+          - { target: macos-x86_64, os: macos-26-intel }
+          - { target: windows-x86_64, os: windows-latest, ext: .exe }
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: haskell-actions/setup@32491538473d282b03c60123adbd44def9677079 # v2.13.0
+        if: ${{ !matrix.container }}
+        with:
+          ghc-version: ${{ env.GHC }}
+          cabal-version: ${{ env.CABAL }}
+      - run: |
+          [ "${{ matrix.static }}" != true ] || echo 'executable-static: True' > cabal.project.local
+          cabal update
+      - run: cabal build all
+      - run: cabal test all --test-show-details=direct
+      - name: stage + smoke
+        run: |
+          bin="out/ddl-to-erd-${{ matrix.target }}${{ matrix.ext }}"
+          mkdir -p out
+          cp "$(cabal list-bin ddl-to-erd)" "$bin"
+          [ "${{ runner.os }}" = Windows ] || strip "$bin"
+          printf 'create table t (id int);\n' | "$bin" | grep -q 'int id'
+          echo "BIN=$bin" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ddl-to-erd-${{ matrix.target }}
+          path: ${{ env.BIN }}
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [lint, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          files: dist/*
+          generate_release_notes: true

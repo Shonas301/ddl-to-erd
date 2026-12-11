@@ -1,0 +1,53 @@
+cabal-version:      3.0
+name:               ddl-to-erd
+version:            0.1.0.0
+synopsis:           parse sql ddl, emit a mermaid erDiagram
+category:           Database
+license:            NONE
+build-type:         Simple
+extra-doc-files:    README.md
+extra-source-files:
+  test/golden/*.mmd
+  test/golden/*.sql
+
+tested-with:        GHC ==9.6.7 || ==9.10.3
+
+common shared
+  default-language:   GHC2021
+  default-extensions: OverloadedStrings
+  ghc-options:
+    -Wall -Wcompat -Widentities -Wincomplete-record-updates
+    -Wincomplete-uni-patterns -Wmissing-export-lists -Wpartial-fields
+    -Wredundant-constraints -Wunused-packages
+
+  build-depends:      base >=4.18 && <5
+
+library
+  import:          shared
+  hs-source-dirs:  src
+  exposed-modules: DdlToErd
+  build-depends:   text >=2.0 && <2.2
+
+executable ddl-to-erd
+  import:         shared
+  hs-source-dirs: app
+  main-is:        Main.hs
+  build-depends:
+    , bytestring  >=0.11 && <0.13
+    , ddl-to-erd
+    , text        >=2.0  && <2.2
+
+test-suite spec
+  import:         shared
+  type:           exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is:        Main.hs
+  other-modules:  Golden
+
+  build-depends:
+    , bytestring    >=0.11 && <0.13
+    , ddl-to-erd
+    , filepath      >=1.4  && <1.6
+    , tasty         >=1.5  && <1.6
+    , tasty-golden  >=2.3  && <2.4
+    , text          >=2.0  && <2.2

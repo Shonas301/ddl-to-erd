@@ -1,0 +1,16 @@
+erDiagram
+    kv {
+        TEXT key PK
+        any value
+    }
+    "order items" {
+        INTEGER item_id PK
+        INTEGER order_id FK
+        TEXT sku FK
+    }
+    orders {
+        INTEGER id PK
+        any note
+    }
+    orders ||--o{ "order items" : "order id"
+    kv |o--o{ "order items" : "sku"

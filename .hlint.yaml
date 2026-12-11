@@ -1,0 +1,4 @@
+# hlint 3.10 — run: hlint app src test
+- arguments: [-XGHC2021, -XOverloadedStrings]
+
+# add ignores here only with a reason

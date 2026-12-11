@@ -1,0 +1,21 @@
+erDiagram
+    users {
+        int_unsigned id PK
+        varchar(255) email UK
+        enum role
+        text bio
+        int_unsigned team_id FK
+    }
+    teams {
+        int_unsigned id PK
+        varchar(100) name
+        varchar(255) slug
+        int(11)_unsigned legacy_id
+    }
+    profiles {
+        int_unsigned user_id PK, FK
+        varchar(500) avatar_url
+        datetime updated_at
+    }
+    teams |o--o{ users : "team_id"
+    users ||--o| profiles : "user_id"

@@ -1,0 +1,14 @@
+erDiagram
+    users {
+        int id PK
+        text Display_Name
+        int _hidden
+        text c2fa_secret
+        int age
+    }
+    "audit log" {
+        int id
+        int actor_id FK
+    }
+    empty_cols
+    users ||--o{ "audit log" : "actor_id"
