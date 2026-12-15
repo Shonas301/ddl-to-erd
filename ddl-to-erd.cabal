@@ -3,7 +3,8 @@ name:               ddl-to-erd
 version:            0.1.0.0
 synopsis:           parse sql ddl, emit a mermaid erDiagram
 category:           Database
-license:            NONE
+license:            MIT
+license-file:       LICENSE
 build-type:         Simple
 extra-doc-files:    README.md
 extra-source-files:
