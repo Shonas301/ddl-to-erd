@@ -39,6 +39,8 @@ erDiagram
 - the child end is never "one or more", only zero-or-one or zero-or-more
 - a bare column named `key` or `index` followed by a parenthesised type (`key varchar(10)`) is read as an index
 - unknown statements are skipped silently
+- table names are cut to 128 utf-8 bytes; quoted names and fk labels lose control chars and `` " % \ { } < > ; ` $ ~ ﬂ ¶ `` so untrusted ddl can't break out of its line
+- a blank name renders as `_`; tables that render alike (`"a%b"` and `ab`) get `_2`, `_3`, … so mermaid doesn't merge them
 
 ## dev
 

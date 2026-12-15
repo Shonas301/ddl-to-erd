@@ -27,7 +27,9 @@ library
   import:          shared
   hs-source-dirs:  src
   exposed-modules: DdlToErd
-  build-depends:   text >=2.0 && <2.2
+  build-depends:
+    , containers  >=0.6 && <0.8
+    , text        >=2.0 && <2.2
 
 executable ddl-to-erd
   import:         shared
@@ -43,7 +45,10 @@ test-suite spec
   type:           exitcode-stdio-1.0
   hs-source-dirs: test
   main-is:        Main.hs
-  other-modules:  Golden
+  other-modules:
+    Golden
+    Injection
+    Scaling
 
   build-depends:
     , bytestring    >=0.11 && <0.13
@@ -51,4 +56,5 @@ test-suite spec
     , filepath      >=1.4  && <1.6
     , tasty         >=1.5  && <1.6
     , tasty-golden  >=2.3  && <2.4
+    , tasty-hunit   >=0.10 && <0.11
     , text          >=2.0  && <2.2
