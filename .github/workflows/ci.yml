@@ -47,7 +47,7 @@ jobs:
         include:
           - target: linux-x86_64
             os: ubuntu-latest
-            container: quay.io/benz0li/ghc-musl:9.10.3@sha256:bb5a8057a8fa1c94734a0ecec849ef11a425f805db9ca02cb76ae92852242d23
+            container: quay.io/benz0li/ghc-musl:9.10.3@sha256:9efaccf71da1d9fc6838686525966da2a411d78a50c5c5d4308f98f7cb5f2ff9
             static: true
           - { target: macos-arm64, os: macos-latest }
           - { target: macos-x86_64, os: macos-26-intel }
